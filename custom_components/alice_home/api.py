@@ -1,0 +1,89 @@
+from __future__ import annotations
+
+from typing import Any
+
+from aiohttp import ClientError, ClientResponseError, ClientSession
+
+
+class AliceHomeApiError(Exception):
+    """Base API error."""
+
+
+class AliceHomeAuthError(AliceHomeApiError):
+    """Authentication failed."""
+
+
+class AliceHomeClient:
+    def __init__(self, session: ClientSession, base_url: str, token: str | None = None):
+        self._session = session
+        self._base_url = base_url.rstrip("/")
+        self._token = token
+
+    @property
+    def headers(self) -> dict[str, str]:
+        return {"Authorization": f"Bearer {self._token}"} if self._token else {}
+
+    @property
+    def session(self) -> ClientSession:
+        return self._session
+
+    async def login(self, username: str, password: str) -> str:
+        try:
+            async with self._session.post(
+                f"{self._base_url}/integration/v1/login",
+                json={"username": username, "password": password},
+            ) as response:
+                if response.status == 401:
+                    raise AliceHomeAuthError
+                response.raise_for_status()
+                token = str((await response.json())["token"])
+        except AliceHomeAuthError:
+            raise
+        except (ClientError, KeyError, TypeError, ValueError) as error:
+            raise AliceHomeApiError from error
+        self._token = token
+        return token
+
+    async def devices(self) -> list[dict[str, Any]]:
+        try:
+            async with self._session.get(
+                f"{self._base_url}/integration/v1/devices", headers=self.headers
+            ) as response:
+                if response.status == 401:
+                    raise AliceHomeAuthError
+                response.raise_for_status()
+                return list((await response.json())["devices"])
+        except (AliceHomeAuthError, ClientResponseError):
+            raise
+        except (ClientError, KeyError, TypeError, ValueError) as error:
+            raise AliceHomeApiError from error
+
+    async def set_exposed(self, device_id: str, exposed: bool) -> None:
+        try:
+            async with self._session.put(
+                f"{self._base_url}/integration/v1/devices/{device_id}/exposure",
+                headers=self.headers,
+                json={"exposed": exposed},
+            ) as response:
+                if response.status == 401:
+                    raise AliceHomeAuthError
+                response.raise_for_status()
+        except (AliceHomeAuthError, ClientResponseError):
+            raise
+        except ClientError as error:
+            raise AliceHomeApiError from error
+
+    async def set_stream_source(self, device_id: str, stream_source: str) -> None:
+        try:
+            async with self._session.put(
+                f"{self._base_url}/integration/v1/devices/{device_id}/stream-source",
+                headers=self.headers,
+                json={"stream_source": stream_source},
+            ) as response:
+                if response.status == 401:
+                    raise AliceHomeAuthError
+                response.raise_for_status()
+        except (AliceHomeAuthError, ClientResponseError):
+            raise
+        except ClientError as error:
+            raise AliceHomeApiError from error

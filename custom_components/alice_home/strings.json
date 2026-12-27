@@ -1,0 +1,31 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Alice Home",
+        "description": "Connect this Home Assistant instance to your private Alice Home gateway.",
+        "data": {
+          "gateway_url": "Gateway URL",
+          "username": "Family account",
+          "password": "Password",
+          "go2rtc_http_url": "go2rtc HTTP URL",
+          "go2rtc_rtsp_url": "go2rtc RTSP URL"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect",
+      "invalid_auth": "Invalid username or password"
+    },
+    "abort": {
+      "already_configured": "This account is already configured"
+    }
+  },
+  "entity": {
+    "switch": {
+      "exposure": {
+        "name": "Publish to Alice"
+      }
+    }
+  }
+}
