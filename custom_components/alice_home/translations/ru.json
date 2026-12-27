@@ -34,6 +34,10 @@
           "password_confirm": "Повторите пароль",
           "go2rtc_http_url": "HTTP-адрес go2rtc (необязательно)",
           "go2rtc_rtsp_url": "RTSP-адрес go2rtc (необязательно)"
+        },
+        "data_description": {
+          "go2rtc_http_url": "HTTP API сервера go2rtc, доступный именно из Home Assistant. Пример: http://192.168.1.50:1984",
+          "go2rtc_rtsp_url": "RTSP-адрес того же сервера go2rtc, доступный из Home Assistant. Пример: rtsp://192.168.1.50:8554"
         }
       }
     },
