@@ -67,6 +67,8 @@ class AliceHomeAgent:
         ):
             return None
         name = str(attributes.get("friendly_name") or entity_id)
+        if entity_id.endswith("_permit_join") or "permit join" in name.lower():
+            return None
         available = state.state not in {"unknown", "unavailable"}
         capabilities: list[dict[str, Any]] = []
         capability_state: list[dict[str, Any]] = []
@@ -150,7 +152,7 @@ class AliceHomeAgent:
             "properties": properties,
             "state": {"capabilities": capability_state, "properties": property_state},
             "online": available,
-            "exposed": True,
+            "exposed": False,
         }
 
     async def _discover(self) -> list[dict[str, Any]]:
