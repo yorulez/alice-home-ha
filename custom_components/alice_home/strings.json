@@ -8,8 +8,12 @@
           "gateway_url": "Gateway URL",
           "username": "Family account",
           "password": "Password",
-          "go2rtc_http_url": "go2rtc HTTP URL (optional, for cameras)",
-          "go2rtc_rtsp_url": "go2rtc RTSP URL (optional, for cameras)"
+          "go2rtc_http_url": "go2rtc HTTP URL (optional)",
+          "go2rtc_rtsp_url": "go2rtc RTSP URL (optional)"
+        },
+        "data_description": {
+          "go2rtc_http_url": "For cameras only. Examples: http://go2rtc:1984 or http://192.168.1.50:1984",
+          "go2rtc_rtsp_url": "For cameras only. Examples: rtsp://go2rtc:8554 or rtsp://192.168.1.50:8554"
         }
       }
     },

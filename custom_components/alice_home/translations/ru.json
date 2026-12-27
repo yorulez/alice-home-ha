@@ -8,8 +8,12 @@
           "gateway_url": "Адрес шлюза",
           "username": "Семейная учётная запись",
           "password": "Пароль",
-          "go2rtc_http_url": "HTTP-адрес go2rtc (необязательно, для камер)",
-          "go2rtc_rtsp_url": "RTSP-адрес go2rtc (необязательно, для камер)"
+          "go2rtc_http_url": "HTTP-адрес go2rtc (необязательно)",
+          "go2rtc_rtsp_url": "RTSP-адрес go2rtc (необязательно)"
+        },
+        "data_description": {
+          "go2rtc_http_url": "Только для камер. Примеры: http://go2rtc:1984 или http://192.168.1.50:1984",
+          "go2rtc_rtsp_url": "Только для камер. Примеры: rtsp://go2rtc:8554 или rtsp://192.168.1.50:8554"
         }
       }
     },
