@@ -31,7 +31,7 @@ class AliceHomeClient:
     def session(self) -> ClientSession:
         return self._session
 
-    async def login(self, username: str, password: str) -> str:
+    async def login(self, username: str, password: str) -> dict[str, str]:
         try:
             async with self._session.post(
                 f"{self._base_url}/integration/v1/login",
@@ -40,13 +40,45 @@ class AliceHomeClient:
                 if response.status == 401:
                     raise AliceHomeAuthError
                 response.raise_for_status()
-                token = str((await response.json())["token"])
+                result = await response.json()
+                token = str(result["token"])
         except AliceHomeAuthError:
             raise
         except (ClientError, KeyError, TypeError, ValueError) as error:
             raise AliceHomeApiError from error
         self._token = token
-        return token
+        return {
+            "token": token,
+            "home_id": str(result["home_id"]),
+            "agent_secret": str(result["agent_secret"]),
+        }
+
+    async def register(
+        self, username: str, connection_name: str, password: str
+    ) -> dict[str, str]:
+        try:
+            async with self._session.post(
+                f"{self._base_url}/integration/v1/register",
+                json={
+                    "username": username,
+                    "connection_name": connection_name,
+                    "password": password,
+                },
+            ) as response:
+                if response.status in (400, 404, 409):
+                    raise AliceHomeBootstrapError
+                response.raise_for_status()
+                result = await response.json()
+                self._token = str(result["token"])
+                return {
+                    "token": self._token,
+                    "home_id": str(result["home_id"]),
+                    "agent_secret": str(result["agent_secret"]),
+                }
+        except AliceHomeBootstrapError:
+            raise
+        except (ClientError, KeyError, TypeError, ValueError) as error:
+            raise AliceHomeApiError from error
 
     async def bootstrap(
         self,

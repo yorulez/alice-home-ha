@@ -8,10 +8,13 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from .api import AliceHomeClient
+from .agent import AliceHomeAgent
 from .const import (
+    CONF_AGENT_SECRET,
     CONF_GATEWAY_URL,
     CONF_GO2RTC_HTTP_URL,
     CONF_GO2RTC_RTSP_URL,
+    CONF_HOME_ID,
     CONF_TOKEN,
     DOMAIN,
 )
@@ -82,11 +85,25 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _cleanup_stale_entities(hass, entry, coordinator)
     _cleanup_stale_devices(hass, entry, coordinator)
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
+    agent = AliceHomeAgent(
+        hass,
+        session,
+        entry.data[CONF_GATEWAY_URL],
+        entry.data[CONF_HOME_ID],
+        entry.data[CONF_AGENT_SECRET],
+        entry.data.get(CONF_GO2RTC_HTTP_URL, ""),
+    )
+    coordinator.agent = agent
+    agent.start()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    coordinator: AliceHomeCoordinator = hass.data[DOMAIN][entry.entry_id]
+    agent = getattr(coordinator, "agent", None)
+    if agent:
+        await agent.stop()
     if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         return False
     hass.data[DOMAIN].pop(entry.entry_id)

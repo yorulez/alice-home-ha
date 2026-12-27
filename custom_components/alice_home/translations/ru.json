@@ -3,17 +3,17 @@
     "step": {
       "user": {
         "title": "Подключение Alice Home",
-        "description": "Войдите в существующую семью или создайте первую семью на новом шлюзе.",
+        "description": "Подключите этот Home Assistant к Алисе и Умному дому Яндекса.",
         "menu_options": {
-          "login": "Войти в существующую семью",
-          "register": "Создать первую семью"
+          "login": "Войти в Alice Home",
+          "register": "Создать учётную запись Alice Home"
         }
       },
       "login": {
         "title": "Вход в Alice Home",
         "data": {
           "gateway_url": "Адрес шлюза",
-          "username": "Семейная учётная запись",
+          "username": "Логин Alice Home",
           "password": "Пароль",
           "go2rtc_http_url": "HTTP-адрес go2rtc (необязательно)",
           "go2rtc_rtsp_url": "RTSP-адрес go2rtc (необязательно)"
@@ -24,34 +24,26 @@
         }
       },
       "register": {
-        "title": "Создание первой семьи",
-        "description": "Используйте только для пустого шлюза. Введите одноразовый код установки, созданный администратором сервера.",
+        "title": "Создание учётной записи Alice Home",
+        "description": "Интеграция создаст учётную запись и безопасно сохранит все служебные данные внутри Home Assistant.",
         "data": {
           "gateway_url": "Адрес шлюза",
-          "bootstrap_token": "Одноразовый код установки",
-          "username": "Семейная учётная запись",
-          "home_name": "Название дома",
+          "username": "Новый логин",
+          "connection_name": "Название подключения",
           "password": "Пароль (не менее 12 символов)",
           "password_confirm": "Повторите пароль",
           "go2rtc_http_url": "HTTP-адрес go2rtc (необязательно)",
           "go2rtc_rtsp_url": "RTSP-адрес go2rtc (необязательно)"
         }
-      },
-      "registration_complete": {
-        "title": "Семья создана",
-        "description": "Сохраните эти значения сейчас. Они нужны локальному агенту дома и повторно показаны не будут.\n\nHome ID: `{home_id}`\n\nAgent secret: `{agent_secret}`"
       }
     },
     "error": {
       "cannot_connect": "Не удалось подключиться",
       "invalid_auth": "Неверный логин или пароль",
       "password_mismatch": "Пароли не совпадают",
-      "bootstrap_unavailable": "Код установки неверен либо первая семья уже создана"
+      "registration_unavailable": "Регистрация отключена либо такой логин уже существует"
     },
-    "abort": {
-      "already_configured": "Эта учётная запись уже подключена",
-      "registration_lost": "Данные регистрации потеряны. Начните заново."
-    }
+    "abort": {"already_configured": "Эта учётная запись уже подключена"}
   },
   "entity": {"switch": {"exposure": {"name": "Публиковать в Алисе"}}}
 }

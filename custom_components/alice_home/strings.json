@@ -3,17 +3,17 @@
     "step": {
       "user": {
         "title": "Connect Alice Home",
-        "description": "Sign in to an existing family or create the first family on a new gateway.",
+        "description": "Connect this Home Assistant instance to Alice and Yandex Smart Home.",
         "menu_options": {
-          "login": "Sign in to an existing family",
-          "register": "Create the first family"
+          "login": "Sign in to Alice Home",
+          "register": "Create an Alice Home account"
         }
       },
       "login": {
         "title": "Sign in to Alice Home",
         "data": {
           "gateway_url": "Gateway URL",
-          "username": "Family account",
+          "username": "Alice Home username",
           "password": "Password",
           "go2rtc_http_url": "go2rtc HTTP URL (optional)",
           "go2rtc_rtsp_url": "go2rtc RTSP URL (optional)"
@@ -24,34 +24,26 @@
         }
       },
       "register": {
-        "title": "Create the first family",
-        "description": "Use this only for an empty gateway. Enter the one-time setup code created by the server administrator.",
+        "title": "Create an Alice Home account",
+        "description": "The integration will create the account and securely save all service credentials in Home Assistant.",
         "data": {
           "gateway_url": "Gateway URL",
-          "bootstrap_token": "One-time setup code",
-          "username": "Family account",
-          "home_name": "Home name",
+          "username": "New username",
+          "connection_name": "Connection name",
           "password": "Password (at least 12 characters)",
           "password_confirm": "Repeat password",
           "go2rtc_http_url": "go2rtc HTTP URL (optional)",
           "go2rtc_rtsp_url": "go2rtc RTSP URL (optional)"
         }
-      },
-      "registration_complete": {
-        "title": "Family created",
-        "description": "Save these values now. They are required by the local home agent and will not be shown again.\n\nHome ID: `{home_id}`\n\nAgent secret: `{agent_secret}`"
       }
     },
     "error": {
       "cannot_connect": "Failed to connect",
       "invalid_auth": "Invalid username or password",
       "password_mismatch": "Passwords do not match",
-      "bootstrap_unavailable": "The setup code is invalid or the first family already exists"
+      "registration_unavailable": "Registration is disabled or this username already exists"
     },
-    "abort": {
-      "already_configured": "This account is already configured",
-      "registration_lost": "Registration data was lost. Start again."
-    }
+    "abort": {"already_configured": "This account is already configured"}
   },
   "entity": {"switch": {"exposure": {"name": "Publish to Alice"}}}
 }

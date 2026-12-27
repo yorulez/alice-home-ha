@@ -13,9 +13,11 @@ from .api import (
     AliceHomeClient,
 )
 from .const import (
+    CONF_AGENT_SECRET,
     CONF_GATEWAY_URL,
     CONF_GO2RTC_HTTP_URL,
     CONF_GO2RTC_RTSP_URL,
+    CONF_HOME_ID,
     CONF_TOKEN,
     CONF_USERNAME,
     DEFAULT_GATEWAY_URL,
@@ -38,9 +40,6 @@ def connection_fields() -> dict[vol.Marker, type]:
 class AliceHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
-    def __init__(self) -> None:
-        self._registration: dict[str, str] | None = None
-
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.ConfigFlowResult:
@@ -57,14 +56,14 @@ class AliceHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 async_get_clientsession(self.hass), user_input[CONF_GATEWAY_URL]
             )
             try:
-                token = await client.login(user_input[CONF_USERNAME], user_input["password"])
+                result = await client.login(user_input[CONF_USERNAME], user_input["password"])
                 await client.devices()
             except AliceHomeAuthError:
                 errors["base"] = "invalid_auth"
             except AliceHomeApiError:
                 errors["base"] = "cannot_connect"
             else:
-                return await self._create_entry(user_input, token)
+                return await self._create_entry(user_input, result)
 
         return self.async_show_form(
             step_id="login", data_schema=vol.Schema(connection_fields()), errors=errors
@@ -82,31 +81,23 @@ class AliceHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     async_get_clientsession(self.hass), user_input[CONF_GATEWAY_URL]
                 )
                 try:
-                    result = await client.bootstrap(
-                        user_input["bootstrap_token"],
+                    result = await client.register(
                         user_input[CONF_USERNAME],
-                        user_input["home_name"],
+                        user_input["connection_name"],
                         user_input["password"],
                     )
                 except AliceHomeBootstrapError:
-                    errors["base"] = "bootstrap_unavailable"
+                    errors["base"] = "registration_unavailable"
                 except AliceHomeApiError:
                     errors["base"] = "cannot_connect"
                 else:
-                    self._registration = {
-                        **user_input,
-                        CONF_TOKEN: result["token"],
-                        "home_id": result["home_id"],
-                        "agent_secret": result["agent_secret"],
-                    }
-                    return await self.async_step_registration_complete()
+                    return await self._create_entry(user_input, result)
 
         schema = vol.Schema(
             {
                 vol.Required(CONF_GATEWAY_URL, default=DEFAULT_GATEWAY_URL): str,
-                vol.Required("bootstrap_token"): str,
-                vol.Required(CONF_USERNAME, default="family"): str,
-                vol.Required("home_name", default="Дом"): str,
+                vol.Required(CONF_USERNAME): str,
+                vol.Required("connection_name", default="Дом"): str,
                 vol.Required("password"): str,
                 vol.Required("password_confirm"): str,
                 vol.Optional(CONF_GO2RTC_HTTP_URL, default=""): str,
@@ -115,26 +106,8 @@ class AliceHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         )
         return self.async_show_form(step_id="register", data_schema=schema, errors=errors)
 
-    async def async_step_registration_complete(
-        self, user_input: dict[str, Any] | None = None
-    ) -> config_entries.ConfigFlowResult:
-        if self._registration is None:
-            return self.async_abort(reason="registration_lost")
-        if user_input is not None:
-            return await self._create_entry(
-                self._registration, self._registration[CONF_TOKEN]
-            )
-        return self.async_show_form(
-            step_id="registration_complete",
-            data_schema=vol.Schema({}),
-            description_placeholders={
-                "home_id": self._registration["home_id"],
-                "agent_secret": self._registration["agent_secret"],
-            },
-        )
-
     async def _create_entry(
-        self, user_input: dict[str, Any], token: str
+        self, user_input: dict[str, Any], credentials: dict[str, str]
     ) -> config_entries.ConfigFlowResult:
         gateway_url = user_input[CONF_GATEWAY_URL].rstrip("/")
         username = user_input[CONF_USERNAME]
@@ -145,7 +118,9 @@ class AliceHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             data={
                 CONF_GATEWAY_URL: gateway_url,
                 CONF_USERNAME: username,
-                CONF_TOKEN: token,
+                CONF_TOKEN: credentials["token"],
+                CONF_HOME_ID: credentials["home_id"],
+                CONF_AGENT_SECRET: credentials["agent_secret"],
                 CONF_GO2RTC_HTTP_URL: user_input.get(CONF_GO2RTC_HTTP_URL, "").rstrip("/"),
                 CONF_GO2RTC_RTSP_URL: user_input.get(CONF_GO2RTC_RTSP_URL, "").rstrip("/"),
             },
