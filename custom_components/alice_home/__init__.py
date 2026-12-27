@@ -19,13 +19,11 @@ from .const import (
     DOMAIN,
 )
 from .coordinator import AliceHomeCoordinator
-from .panel import async_setup_panel
 
 PLATFORMS = [Platform.CAMERA, Platform.SWITCH]
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
-    await async_setup_panel(hass)
     return True
 
 

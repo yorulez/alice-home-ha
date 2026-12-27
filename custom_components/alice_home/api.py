@@ -14,7 +14,7 @@ class AliceHomeAuthError(AliceHomeApiError):
 
 
 class AliceHomeBootstrapError(AliceHomeApiError):
-    """Initial family registration failed."""
+    """Account registration failed."""
 
 
 class AliceHomeClient:

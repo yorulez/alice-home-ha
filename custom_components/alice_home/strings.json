@@ -49,5 +49,18 @@
     },
     "abort": {"already_configured": "This account is already configured"}
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configure Alice Home",
+        "description": "Select the devices available to Alice. Cameras use go2rtc by default; select a camera in the second field only to use the experimental Home Assistant HLS source.",
+        "data": {
+          "exposed_devices": "Devices published to Alice",
+          "home_assistant_stream_cameras": "Cameras using Home Assistant HLS"
+        }
+      }
+    },
+    "error": {"cannot_connect": "Failed to save settings on the Alice Home gateway"}
+  },
   "entity": {"switch": {"exposure": {"name": "Publish to Alice"}}}
 }

@@ -49,5 +49,18 @@
     },
     "abort": {"already_configured": "Эта учётная запись уже подключена"}
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Настройка Alice Home",
+        "description": "Выберите устройства, доступные Алисе. Для камер по умолчанию используется go2rtc; отмечайте камеру во втором поле только для экспериментального источника HLS из Home Assistant.",
+        "data": {
+          "exposed_devices": "Устройства, публикуемые в Алисе",
+          "home_assistant_stream_cameras": "Камеры через HLS Home Assistant"
+        }
+      }
+    },
+    "error": {"cannot_connect": "Не удалось сохранить настройки на шлюзе Alice Home"}
+  },
   "entity": {"switch": {"exposure": {"name": "Публиковать в Алисе"}}}
 }

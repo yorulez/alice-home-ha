@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant import config_entries
+from homeassistant.core import callback
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import voluptuous as vol
 
@@ -30,7 +32,7 @@ from .const import (
 def connection_fields() -> dict[vol.Marker, type]:
     return {
         vol.Required(CONF_GATEWAY_URL, default=DEFAULT_GATEWAY_URL): str,
-        vol.Required(CONF_USERNAME, default="family"): str,
+        vol.Required(CONF_USERNAME): str,
         vol.Required("password"): str,
         vol.Optional(CONF_GO2RTC_HTTP_URL, default=DEFAULT_GO2RTC_HTTP_URL): str,
         vol.Optional(CONF_GO2RTC_RTSP_URL, default=DEFAULT_GO2RTC_RTSP_URL): str,
@@ -39,6 +41,13 @@ def connection_fields() -> dict[vol.Marker, type]:
 
 class AliceHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(
+        config_entry: config_entries.ConfigEntry,
+    ) -> config_entries.OptionsFlow:
+        return AliceHomeOptionsFlow()
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -124,4 +133,68 @@ class AliceHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 CONF_GO2RTC_HTTP_URL: user_input.get(CONF_GO2RTC_HTTP_URL, "").rstrip("/"),
                 CONF_GO2RTC_RTSP_URL: user_input.get(CONF_GO2RTC_RTSP_URL, "").rstrip("/"),
             },
+        )
+
+
+class AliceHomeOptionsFlow(config_entries.OptionsFlow):
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
+        coordinator = self.hass.data[DOMAIN][self.config_entry.entry_id]
+        devices = coordinator.data
+        errors: dict[str, str] = {}
+
+        if user_input is not None:
+            exposed = set(user_input.get("exposed_devices", []))
+            ha_stream = set(user_input.get("home_assistant_stream_cameras", []))
+            try:
+                for device_id, device in devices.items():
+                    await coordinator.client.set_exposed(
+                        device_id, device_id in exposed
+                    )
+                    if device["source_id"] == "go2rtc":
+                        await coordinator.client.set_stream_source(
+                            device_id,
+                            "home_assistant" if device_id in ha_stream else "go2rtc",
+                        )
+                await coordinator.async_request_refresh()
+            except AliceHomeApiError:
+                errors["base"] = "cannot_connect"
+            else:
+                return self.async_create_entry(title="", data=user_input)
+
+        device_options = {
+            device_id: str(device["name"])
+            for device_id, device in devices.items()
+        }
+        camera_options = {
+            device_id: str(device["name"])
+            for device_id, device in devices.items()
+            if device["source_id"] == "go2rtc"
+        }
+        selected = [
+            device_id
+            for device_id, device in devices.items()
+            if device["exposed"]
+        ]
+        ha_stream_selected = [
+            device_id
+            for device_id, device in devices.items()
+            if device["source_id"] == "go2rtc"
+            and device.get("stream_source") == "home_assistant"
+        ]
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional("exposed_devices", default=selected): cv.multi_select(
+                        device_options
+                    ),
+                    vol.Optional(
+                        "home_assistant_stream_cameras",
+                        default=ha_stream_selected,
+                    ): cv.multi_select(camera_options),
+                }
+            ),
+            errors=errors,
         )
