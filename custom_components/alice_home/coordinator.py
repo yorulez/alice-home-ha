@@ -33,11 +33,17 @@ class AliceHomeCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
     async def _async_update_data(self) -> dict[str, dict[str, Any]]:
         try:
             devices = await self.client.devices()
-            async with self.client.session.get(
-                f"{self.go2rtc_http_url}/api/streams"
-            ) as response:
-                if response.ok:
-                    self.go2rtc_streams = set((await response.json()).keys())
         except (AliceHomeApiError, ClientError) as error:
             raise UpdateFailed(str(error)) from error
+
+        self.go2rtc_streams = set()
+        if self.go2rtc_http_url:
+            try:
+                async with self.client.session.get(
+                    f"{self.go2rtc_http_url}/api/streams"
+                ) as response:
+                    if response.ok:
+                        self.go2rtc_streams = set((await response.json()).keys())
+            except (ClientError, TypeError, ValueError):
+                LOGGER.debug("go2rtc is unavailable", exc_info=True)
         return {str(device["id"]): device for device in devices}

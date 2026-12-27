@@ -48,8 +48,8 @@ class AliceHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         CONF_GATEWAY_URL: user_input[CONF_GATEWAY_URL].rstrip("/"),
                         CONF_USERNAME: user_input[CONF_USERNAME],
                         CONF_TOKEN: token,
-                        CONF_GO2RTC_HTTP_URL: user_input[CONF_GO2RTC_HTTP_URL].rstrip("/"),
-                        CONF_GO2RTC_RTSP_URL: user_input[CONF_GO2RTC_RTSP_URL].rstrip("/"),
+                        CONF_GO2RTC_HTTP_URL: user_input.get(CONF_GO2RTC_HTTP_URL, "").rstrip("/"),
+                        CONF_GO2RTC_RTSP_URL: user_input.get(CONF_GO2RTC_RTSP_URL, "").rstrip("/"),
                     },
                 )
 
@@ -58,8 +58,8 @@ class AliceHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required(CONF_GATEWAY_URL, default=DEFAULT_GATEWAY_URL): str,
                 vol.Required(CONF_USERNAME, default="family"): str,
                 vol.Required("password"): str,
-                vol.Required(CONF_GO2RTC_HTTP_URL, default=DEFAULT_GO2RTC_HTTP_URL): str,
-                vol.Required(CONF_GO2RTC_RTSP_URL, default=DEFAULT_GO2RTC_RTSP_URL): str,
+                vol.Optional(CONF_GO2RTC_HTTP_URL, default=DEFAULT_GO2RTC_HTTP_URL): str,
+                vol.Optional(CONF_GO2RTC_RTSP_URL, default=DEFAULT_GO2RTC_RTSP_URL): str,
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)

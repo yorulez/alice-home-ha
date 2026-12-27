@@ -18,7 +18,9 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator: AliceHomeCoordinator = hass.data[DOMAIN][entry.entry_id]
-    rtsp_url = entry.data[CONF_GO2RTC_RTSP_URL]
+    rtsp_url = entry.data.get(CONF_GO2RTC_RTSP_URL, "")
+    if not coordinator.go2rtc_http_url or not rtsp_url:
+        return
     entities: dict[str, AliceHomeCamera] = {}
 
     def sync_entities() -> None:

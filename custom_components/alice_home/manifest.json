@@ -7,5 +7,5 @@
   "documentation": "https://github.com/yorulez/alice-home-ha",
   "issue_tracker": "https://github.com/yorulez/alice-home-ha/issues",
   "iot_class": "cloud_polling",
-  "version": "0.2.0"
+  "version": "0.2.1"
 }

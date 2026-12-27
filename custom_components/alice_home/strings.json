@@ -8,8 +8,8 @@
           "gateway_url": "Gateway URL",
           "username": "Family account",
           "password": "Password",
-          "go2rtc_http_url": "go2rtc HTTP URL",
-          "go2rtc_rtsp_url": "go2rtc RTSP URL"
+          "go2rtc_http_url": "go2rtc HTTP URL (optional, for cameras)",
+          "go2rtc_rtsp_url": "go2rtc RTSP URL (optional, for cameras)"
         }
       }
     },

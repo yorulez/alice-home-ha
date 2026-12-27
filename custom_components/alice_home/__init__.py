@@ -11,6 +11,7 @@ from .api import AliceHomeClient
 from .const import (
     CONF_GATEWAY_URL,
     CONF_GO2RTC_HTTP_URL,
+    CONF_GO2RTC_RTSP_URL,
     CONF_TOKEN,
     DOMAIN,
 )
@@ -33,11 +34,12 @@ def _cleanup_stale_entities(
     valid_unique_ids = {
         f"{device_id}_exposure" for device_id in coordinator.data
     }
-    valid_unique_ids.update(
-        f"{device_id}_camera"
-        for device_id, device in coordinator.data.items()
-        if device["source_id"] == "go2rtc"
-    )
+    if entry.data.get(CONF_GO2RTC_HTTP_URL) and entry.data.get(CONF_GO2RTC_RTSP_URL):
+        valid_unique_ids.update(
+            f"{device_id}_camera"
+            for device_id, device in coordinator.data.items()
+            if device["source_id"] == "go2rtc"
+        )
     registry = er.async_get(hass)
     stale_entity_ids = [
         entity.entity_id
@@ -74,7 +76,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = AliceHomeCoordinator(
         hass,
         client,
-        entry.data[CONF_GO2RTC_HTTP_URL],
+        entry.data.get(CONF_GO2RTC_HTTP_URL, ""),
     )
     await coordinator.async_config_entry_first_refresh()
     _cleanup_stale_entities(hass, entry, coordinator)

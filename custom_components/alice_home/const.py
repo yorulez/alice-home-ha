@@ -12,5 +12,5 @@ CONF_GO2RTC_HTTP_URL: Final = "go2rtc_http_url"
 CONF_GO2RTC_RTSP_URL: Final = "go2rtc_rtsp_url"
 
 DEFAULT_GATEWAY_URL: Final = "https://alice-home.yorulez.ru"
-DEFAULT_GO2RTC_HTTP_URL: Final = "http://go2rtc:1984"
-DEFAULT_GO2RTC_RTSP_URL: Final = "rtsp://go2rtc:8554"
+DEFAULT_GO2RTC_HTTP_URL: Final = ""
+DEFAULT_GO2RTC_RTSP_URL: Final = ""
