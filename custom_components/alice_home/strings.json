@@ -3,7 +3,14 @@
     "step": {
       "user": {
         "title": "Connect Alice Home",
-        "description": "Connect this Home Assistant instance to your private Alice Home gateway.",
+        "description": "Sign in to an existing family or create the first family on a new gateway.",
+        "menu_options": {
+          "login": "Sign in to an existing family",
+          "register": "Create the first family"
+        }
+      },
+      "login": {
+        "title": "Sign in to Alice Home",
         "data": {
           "gateway_url": "Gateway URL",
           "username": "Family account",
@@ -15,21 +22,36 @@
           "go2rtc_http_url": "For cameras only. Examples: http://go2rtc:1984 or http://192.168.1.50:1984",
           "go2rtc_rtsp_url": "For cameras only. Examples: rtsp://go2rtc:8554 or rtsp://192.168.1.50:8554"
         }
+      },
+      "register": {
+        "title": "Create the first family",
+        "description": "Use this only for an empty gateway. Enter the one-time setup code created by the server administrator.",
+        "data": {
+          "gateway_url": "Gateway URL",
+          "bootstrap_token": "One-time setup code",
+          "username": "Family account",
+          "home_name": "Home name",
+          "password": "Password (at least 12 characters)",
+          "password_confirm": "Repeat password",
+          "go2rtc_http_url": "go2rtc HTTP URL (optional)",
+          "go2rtc_rtsp_url": "go2rtc RTSP URL (optional)"
+        }
+      },
+      "registration_complete": {
+        "title": "Family created",
+        "description": "Save these values now. They are required by the local home agent and will not be shown again.\n\nHome ID: `{home_id}`\n\nAgent secret: `{agent_secret}`"
       }
     },
     "error": {
       "cannot_connect": "Failed to connect",
-      "invalid_auth": "Invalid username or password"
+      "invalid_auth": "Invalid username or password",
+      "password_mismatch": "Passwords do not match",
+      "bootstrap_unavailable": "The setup code is invalid or the first family already exists"
     },
     "abort": {
-      "already_configured": "This account is already configured"
+      "already_configured": "This account is already configured",
+      "registration_lost": "Registration data was lost. Start again."
     }
   },
-  "entity": {
-    "switch": {
-      "exposure": {
-        "name": "Publish to Alice"
-      }
-    }
-  }
+  "entity": {"switch": {"exposure": {"name": "Publish to Alice"}}}
 }

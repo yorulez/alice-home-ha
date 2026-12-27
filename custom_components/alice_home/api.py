@@ -13,6 +13,10 @@ class AliceHomeAuthError(AliceHomeApiError):
     """Authentication failed."""
 
 
+class AliceHomeBootstrapError(AliceHomeApiError):
+    """Initial family registration failed."""
+
+
 class AliceHomeClient:
     def __init__(self, session: ClientSession, base_url: str, token: str | None = None):
         self._session = session
@@ -43,6 +47,38 @@ class AliceHomeClient:
             raise AliceHomeApiError from error
         self._token = token
         return token
+
+    async def bootstrap(
+        self,
+        bootstrap_token: str,
+        username: str,
+        home_name: str,
+        password: str,
+    ) -> dict[str, str]:
+        try:
+            async with self._session.post(
+                f"{self._base_url}/integration/v1/bootstrap",
+                json={
+                    "bootstrap_token": bootstrap_token,
+                    "username": username,
+                    "home_name": home_name,
+                    "password": password,
+                },
+            ) as response:
+                if response.status in (400, 404, 409):
+                    raise AliceHomeBootstrapError
+                response.raise_for_status()
+                result = await response.json()
+                self._token = str(result["token"])
+                return {
+                    "token": self._token,
+                    "home_id": str(result["home_id"]),
+                    "agent_secret": str(result["agent_secret"]),
+                }
+        except AliceHomeBootstrapError:
+            raise
+        except (ClientError, KeyError, TypeError, ValueError) as error:
+            raise AliceHomeApiError from error
 
     async def devices(self) -> list[dict[str, Any]]:
         try:

@@ -3,7 +3,14 @@
     "step": {
       "user": {
         "title": "Подключение Alice Home",
-        "description": "Подключите Home Assistant к личному семейному шлюзу Alice Home.",
+        "description": "Войдите в существующую семью или создайте первую семью на новом шлюзе.",
+        "menu_options": {
+          "login": "Войти в существующую семью",
+          "register": "Создать первую семью"
+        }
+      },
+      "login": {
+        "title": "Вход в Alice Home",
         "data": {
           "gateway_url": "Адрес шлюза",
           "username": "Семейная учётная запись",
@@ -15,21 +22,36 @@
           "go2rtc_http_url": "Только для камер. Примеры: http://go2rtc:1984 или http://192.168.1.50:1984",
           "go2rtc_rtsp_url": "Только для камер. Примеры: rtsp://go2rtc:8554 или rtsp://192.168.1.50:8554"
         }
+      },
+      "register": {
+        "title": "Создание первой семьи",
+        "description": "Используйте только для пустого шлюза. Введите одноразовый код установки, созданный администратором сервера.",
+        "data": {
+          "gateway_url": "Адрес шлюза",
+          "bootstrap_token": "Одноразовый код установки",
+          "username": "Семейная учётная запись",
+          "home_name": "Название дома",
+          "password": "Пароль (не менее 12 символов)",
+          "password_confirm": "Повторите пароль",
+          "go2rtc_http_url": "HTTP-адрес go2rtc (необязательно)",
+          "go2rtc_rtsp_url": "RTSP-адрес go2rtc (необязательно)"
+        }
+      },
+      "registration_complete": {
+        "title": "Семья создана",
+        "description": "Сохраните эти значения сейчас. Они нужны локальному агенту дома и повторно показаны не будут.\n\nHome ID: `{home_id}`\n\nAgent secret: `{agent_secret}`"
       }
     },
     "error": {
       "cannot_connect": "Не удалось подключиться",
-      "invalid_auth": "Неверный логин или пароль"
+      "invalid_auth": "Неверный логин или пароль",
+      "password_mismatch": "Пароли не совпадают",
+      "bootstrap_unavailable": "Код установки неверен либо первая семья уже создана"
     },
     "abort": {
-      "already_configured": "Эта учётная запись уже подключена"
+      "already_configured": "Эта учётная запись уже подключена",
+      "registration_lost": "Данные регистрации потеряны. Начните заново."
     }
   },
-  "entity": {
-    "switch": {
-      "exposure": {
-        "name": "Публиковать в Алисе"
-      }
-    }
-  }
+  "entity": {"switch": {"exposure": {"name": "Публиковать в Алисе"}}}
 }
