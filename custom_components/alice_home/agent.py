@@ -9,6 +9,7 @@ import uuid
 from aiohttp import ClientError, ClientSession, WSMsgType
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr
 
 from .entity_filter import is_internal_entity
 
@@ -141,7 +142,10 @@ class AliceHomeAgent:
         else:
             return None
 
+        physical = dr.async_get(self.hass).async_get(registered.device_id) if registered and registered.device_id else None
         return {
+            "physical_device_id": physical.id if physical else None,
+            "physical_device_name": (physical.name_by_user or physical.name) if physical else None,
             "id": self._device_id("home_assistant", entity_id),
             "home_id": self.home_id,
             "source_id": "home_assistant",

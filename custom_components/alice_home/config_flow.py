@@ -3,10 +3,13 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant import config_entries
+from homeassistant.data_entry_flow import section
 from homeassistant.core import callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import voluptuous as vol
+
+from .options_groups import publication_sections, publication_changes
 
 from .api import (
     AliceHomeApiError,
@@ -144,14 +147,16 @@ class AliceHomeOptionsFlow(config_entries.OptionsFlow):
         devices = coordinator.data
         errors: dict[str, str] = {}
 
+        if user_input is None or not hasattr(self, "_publication_sections"):
+            self._publication_sections = publication_sections(coordinator.groups, devices, self.hass.config.language)
+
         if user_input is not None:
-            exposed = set(user_input.get("exposed_devices", []))
+            changes = publication_changes(self._publication_sections, user_input, devices)
             ha_stream = set(user_input.get("home_assistant_stream_cameras", []))
             try:
                 for device_id, device in devices.items():
-                    await coordinator.client.set_exposed(
-                        device_id, device_id in exposed
-                    )
+                    if device_id in changes:
+                        await coordinator.client.set_exposed(device_id, changes[device_id])
                     if device["source_id"] == "go2rtc":
                         await coordinator.client.set_stream_source(
                             device_id,
@@ -163,20 +168,11 @@ class AliceHomeOptionsFlow(config_entries.OptionsFlow):
             else:
                 return self.async_create_entry(title="", data=user_input)
 
-        device_options = {
-            device_id: str(device["name"])
-            for device_id, device in devices.items()
-        }
         camera_options = {
             device_id: str(device["name"])
             for device_id, device in devices.items()
             if device["source_id"] == "go2rtc"
         }
-        selected = [
-            device_id
-            for device_id, device in devices.items()
-            if device["exposed"]
-        ]
         ha_stream_selected = [
             device_id
             for device_id, device in devices.items()
@@ -187,9 +183,13 @@ class AliceHomeOptionsFlow(config_entries.OptionsFlow):
             step_id="init",
             data_schema=vol.Schema(
                 {
-                    vol.Optional("exposed_devices", default=selected): cv.multi_select(
-                        device_options
-                    ),
+                    **{
+                        vol.Optional(item["key"]): section(
+                            vol.Schema({vol.Optional("published", default=item["selected"]): cv.multi_select(item["options"])}),
+                            {"collapsed": True},
+                        )
+                        for item in self._publication_sections
+                    },
                     vol.Optional(
                         "home_assistant_stream_cameras",
                         default=ha_stream_selected,
