@@ -83,30 +83,30 @@ class AliceGroupExposureSwitch(CoordinatorEntity[AliceHomeCoordinator], SwitchEn
     def __init__(self, coordinator: AliceHomeCoordinator, group_id: str) -> None:
         super().__init__(coordinator)
         self.group_id = group_id
-        self._group = coordinator.groups[group_id]
+        self._publication_group = coordinator.groups[group_id]
         self._attr_unique_id = f"{group_id}_all_exposure"
 
     @property
-    def group(self):
-        return self.coordinator.groups.get(self.group_id, self._group)
+    def publication_group(self):
+        return self.coordinator.groups.get(self.group_id, self._publication_group)
 
     @property
     def device_info(self) -> DeviceInfo:
         return DeviceInfo(
             identifiers={(DOMAIN, self.group_id)},
-            name=str(self.group["name"]),
+            name=str(self.publication_group["name"]),
             manufacturer="Alice Home",
-            model=str(self.group["source_id"]),
+            model=str(self.publication_group["source_id"]),
         )
 
     @property
     def is_on(self) -> bool:
-        members = [key for key in self.group["members"] if key in self.coordinator.data]
+        members = [key for key in self.publication_group["members"] if key in self.coordinator.data]
         return all_exposed(members, self.coordinator.data)
 
     @property
     def extra_state_attributes(self):
-        members = [key for key in self.group["members"] if key in self.coordinator.data]
+        members = [key for key in self.publication_group["members"] if key in self.coordinator.data]
         return {
             "alice_home_control": True,
             "enabled_count": sum(bool(self.coordinator.data[key]["exposed"]) for key in members),
@@ -114,7 +114,7 @@ class AliceGroupExposureSwitch(CoordinatorEntity[AliceHomeCoordinator], SwitchEn
         }
 
     async def async_turn_on(self, **kwargs) -> None:
-        await self.coordinator.async_set_exposure(list(self.group["members"]), True)
+        await self.coordinator.async_set_exposure(list(self.publication_group["members"]), True)
 
     async def async_turn_off(self, **kwargs) -> None:
-        await self.coordinator.async_set_exposure(list(self.group["members"]), False)
+        await self.coordinator.async_set_exposure(list(self.publication_group["members"]), False)

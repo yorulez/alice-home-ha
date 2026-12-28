@@ -16,7 +16,7 @@ class AliceHomeEntity(CoordinatorEntity[AliceHomeCoordinator]):
         super().__init__(coordinator)
         self.device_id = device_id
         self._device = coordinator.data[device_id]
-        self._group = coordinator.groups[coordinator.membership[device_id]]
+        self._publication_group = coordinator.groups[coordinator.membership[device_id]]
 
     @property
     def device(self) -> dict[str, Any]:
@@ -28,8 +28,8 @@ class AliceHomeEntity(CoordinatorEntity[AliceHomeCoordinator]):
     @property
     def device_info(self) -> DeviceInfo:
         group_id = self.coordinator.membership.get(self.device_id)
-        group = self.coordinator.groups.get(group_id, self._group)
-        self._group = group
+        group = self.coordinator.groups.get(group_id, self._publication_group)
+        self._publication_group = group
         return DeviceInfo(
             identifiers={(DOMAIN, group["id"])},
             name=str(group["name"]),
