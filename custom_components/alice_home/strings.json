@@ -47,7 +47,9 @@
       "password_mismatch": "Passwords do not match",
       "registration_unavailable": "Registration is disabled or this username already exists"
     },
-    "abort": {"already_configured": "This account is already configured"}
+    "abort": {
+      "already_configured": "This account is already configured"
+    }
   },
   "options": {
     "step": {
@@ -60,7 +62,18 @@
         }
       }
     },
-    "error": {"cannot_connect": "Failed to save settings on the Alice Home gateway"}
+    "error": {
+      "cannot_connect": "Failed to save settings on the Alice Home gateway"
+    }
   },
-  "entity": {"switch": {"exposure": {"name": "Publish to Alice"}}}
+  "entity": {
+    "switch": {
+      "exposure": {
+        "name": "Publish to Alice"
+      },
+      "all_exposure": {
+        "name": "All"
+      }
+    }
+  }
 }

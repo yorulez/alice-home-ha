@@ -47,7 +47,9 @@
       "password_mismatch": "Пароли не совпадают",
       "registration_unavailable": "Регистрация отключена либо такой логин уже существует"
     },
-    "abort": {"already_configured": "Эта учётная запись уже подключена"}
+    "abort": {
+      "already_configured": "Эта учётная запись уже подключена"
+    }
   },
   "options": {
     "step": {
@@ -60,7 +62,18 @@
         }
       }
     },
-    "error": {"cannot_connect": "Не удалось сохранить настройки на шлюзе Alice Home"}
+    "error": {
+      "cannot_connect": "Не удалось сохранить настройки на шлюзе Alice Home"
+    }
   },
-  "entity": {"switch": {"exposure": {"name": "Публиковать в Алисе"}}}
+  "entity": {
+    "switch": {
+      "exposure": {
+        "name": "Публиковать в Алисе"
+      },
+      "all_exposure": {
+        "name": "Все"
+      }
+    }
+  }
 }

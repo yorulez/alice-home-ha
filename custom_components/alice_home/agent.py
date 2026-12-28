@@ -8,6 +8,9 @@ import uuid
 
 from aiohttp import ClientError, ClientSession, WSMsgType
 from homeassistant.core import HomeAssistant, State
+from homeassistant.helpers import entity_registry as er
+
+from .entity_filter import is_internal_entity
 
 
 DEVICE_NAMESPACE = uuid.UUID("57453c07-1f12-47ea-98b2-a0dcac2891f4")
@@ -60,10 +63,9 @@ class AliceHomeAgent:
         entity_id = state.entity_id
         domain = entity_id.partition(".")[0]
         attributes = state.attributes
-        if (
-            attributes.get("alice_home_control") is True
-            or attributes.get("alice_home_device_id")
-            or state.attributes.get("integration") == "alice_home"
+        registered = er.async_get(self.hass).async_get(entity_id)
+        if is_internal_entity(
+            entity_id, attributes, registered.platform if registered else None
         ):
             return None
         name = str(attributes.get("friendly_name") or entity_id)
