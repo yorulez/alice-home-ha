@@ -12,5 +12,5 @@ def test_sections_keep_unsubmitted_devices_and_do_not_publish_new_members():
     assert sections[0]['selected']==['t']
     devices['new']={'name':'new','exposed':True}
     assert m.publication_changes(sections,{},devices)=={}
-    assert m.publication_changes(sections,{sections[0]['key']:{'published':['t','h']}},devices)=={'h':True}
-    assert m.publication_changes(sections,{sections[0]['key']:{'published':[]}},devices)=={'t':False}
+    assert m.publication_changes(sections,{sections[0]['key']:{sections[0]['field']:['t','h']}},devices)=={'h':True}
+    assert m.publication_changes(sections,{sections[0]['key']:{sections[0]['field']:[]}},devices)=={'t':False}

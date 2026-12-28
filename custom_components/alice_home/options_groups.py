@@ -19,7 +19,7 @@ def publication_sections(groups, devices, language="ru"):
             control = group["controls"][key]
             name = names.get(control.get("translation_key"), control.get("name", devices[key]["name"]))
             options[key] = name
-        sections.append({"key": label, "options": options, "selected": selected})
+        sections.append({"key": label, "field": "Передавать в Алису" if ru else "Publish to Alice", "options": options, "selected": selected})
     return sections
 
 
@@ -28,9 +28,9 @@ def publication_changes(sections, submitted, devices):
     changes = {}
     for section in sections:
         value = submitted.get(section["key"])
-        if value is None or "published" not in value:
+        if value is None or section["field"] not in value:
             continue
-        selected = set(value["published"])
+        selected = set(value[section["field"]])
         for key in section["options"]:
             if key in devices and bool(devices[key]["exposed"]) != (key in selected):
                 changes[key] = key in selected

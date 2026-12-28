@@ -185,7 +185,7 @@ class AliceHomeOptionsFlow(config_entries.OptionsFlow):
                 {
                     **{
                         vol.Optional(item["key"]): section(
-                            vol.Schema({vol.Optional("published", default=item["selected"]): cv.multi_select(item["options"])}),
+                            vol.Schema({vol.Optional(item["field"], default=item["selected"]): cv.multi_select(item["options"])}),
                             {"collapsed": True},
                         )
                         for item in self._publication_sections
