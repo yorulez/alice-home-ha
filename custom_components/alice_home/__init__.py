@@ -20,87 +20,55 @@ from .const import (
 )
 from .coordinator import AliceHomeCoordinator
 
-PLATFORMS = [Platform.CAMERA, Platform.SWITCH]
+PLATFORMS = [Platform.CAMERA]
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     return True
 
 
-def _cleanup_stale_entities(
-    hass: HomeAssistant,
-    entry: ConfigEntry,
-    coordinator: AliceHomeCoordinator,
-) -> None:
-    valid_unique_ids = {
-        f"{device_id}_exposure" for device_id in coordinator.data
-    }
-    valid_unique_ids.update(
-        f"{group_id}_all_exposure" for group_id, group in coordinator.groups.items()
-        if len(group["members"]) > 1
-    )
-    if entry.data.get(CONF_GO2RTC_HTTP_URL) and entry.data.get(CONF_GO2RTC_RTSP_URL):
-        valid_unique_ids.update(
-            f"{device_id}_camera"
-            for device_id, device in coordinator.data.items()
-            if device["source_id"] == "go2rtc"
-        )
-    registry = er.async_get(hass)
-    stale_entity_ids = [
-        entity.entity_id
-        for entity in registry.entities.values()
-        if entity.config_entry_id == entry.entry_id
-        and entity.platform == DOMAIN
-        and entity.unique_id not in valid_unique_ids
-    ]
-    for entity_id in stale_entity_ids:
-        registry.async_remove(entity_id)
-
-
-def _cleanup_stale_devices(
-    hass: HomeAssistant,
-    entry: ConfigEntry,
-    coordinator: AliceHomeCoordinator,
-) -> None:
-    valid_identifiers = {
-        (DOMAIN, group_id) for group_id in coordinator.groups
-    }
-    registry = dr.async_get(hass)
-    stale_device_ids = [
-        device.id
-        for device in dr.async_entries_for_config_entry(registry, entry.entry_id)
-        if not device.identifiers & valid_identifiers
-    ]
-    for device_id in stale_device_ids:
-        # Never delete a physical device or a wrapper used by another integration.
-        device = registry.async_get(device_id)
-        if device and device.config_entries == {entry.entry_id}:
-            registry.async_remove_device(device_id)
-
-
 def _sync_registry(hass: HomeAssistant, entry: ConfigEntry, coordinator: AliceHomeCoordinator) -> None:
-    """Move existing entities before removing their obsolete per-entity devices."""
+    """Retire publication controls. Only local go2rtc cameras need HA devices."""
     devices = dr.async_get(hass)
     entities = er.async_get(hass)
     targets = {}
-    for group_id, group in coordinator.groups.items():
-        target = devices.async_get_or_create(
-            config_entry_id=entry.entry_id,
-            identifiers={(DOMAIN, group_id)},
-            name=str(group["name"]), manufacturer="Alice Home", model=str(group["source_id"]),
-        )
-        for member in group["members"]:
-            targets[f"{member}_exposure"] = target.id
-            targets[f"{member}_camera"] = target.id
-        targets[f"{group_id}_all_exposure"] = target.id
+    if entry.data.get(CONF_GO2RTC_HTTP_URL) and entry.data.get(CONF_GO2RTC_RTSP_URL):
+        for group_id, group in coordinator.groups.items():
+            if group["source_id"] != "go2rtc":
+                continue
+            target = devices.async_get_or_create(
+                config_entry_id=entry.entry_id,
+                identifiers={(DOMAIN, group_id)},
+                name=str(group["name"]),
+                manufacturer="Alice Home",
+                model="go2rtc",
+            )
+            for member in group["members"]:
+                targets[f"{member}_camera"] = target.id
+
     for entity in list(entities.entities.values()):
         if entity.config_entry_id != entry.entry_id or entity.platform != DOMAIN:
             continue
-        target_id = targets.get(entity.unique_id)
-        if target_id and entity.device_id != target_id:
-            entities.async_update_entity(entity.entity_id, device_id=target_id)
-    _cleanup_stale_entities(hass, entry, coordinator)
-    _cleanup_stale_devices(hass, entry, coordinator)
+        if entity.entity_id.startswith("switch.") and entity.unique_id.endswith("_exposure"):
+            entities.async_remove(entity.entity_id)
+        elif entity.entity_id.startswith("camera."):
+            target_id = targets.get(entity.unique_id)
+            if target_id is None:
+                entities.async_remove(entity.entity_id)
+            elif entity.device_id != target_id:
+                entities.async_update_entity(entity.entity_id, device_id=target_id)
+
+    # Keep shared devices and any device with remaining entities, even from other integrations.
+    retained = set(targets.values())
+    retained.update(entity.device_id for entity in entities.entities.values() if entity.device_id)
+    for device in list(dr.async_entries_for_config_entry(devices, entry.entry_id)):
+        if (
+            device.id not in retained
+            and device.config_entries == {entry.entry_id}
+            and device.identifiers
+            and all(domain == DOMAIN for domain, _ in device.identifiers)
+        ):
+            devices.async_remove_device(device.id)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

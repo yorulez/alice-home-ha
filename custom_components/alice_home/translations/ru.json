@@ -66,15 +66,5 @@
     "error": {
       "cannot_connect": "Не удалось сохранить настройки на шлюзе Alice Home"
     }
-  },
-  "entity": {
-    "switch": {
-      "exposure": {
-        "name": "Публиковать в Алисе"
-      },
-      "all_exposure": {
-        "name": "Все"
-      }
-    }
   }
 }

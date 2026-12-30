@@ -66,15 +66,5 @@
     "error": {
       "cannot_connect": "Failed to save settings on the Alice Home gateway"
     }
-  },
-  "entity": {
-    "switch": {
-      "exposure": {
-        "name": "Publish to Alice"
-      },
-      "all_exposure": {
-        "name": "All"
-      }
-    }
   }
 }

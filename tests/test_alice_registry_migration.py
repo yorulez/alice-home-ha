@@ -5,13 +5,16 @@ from pathlib import Path
 from types import SimpleNamespace
 
 
-def test_migration_moves_entities_before_deleting_wrappers_and_is_idempotent():
+def test_migration_removes_controls_preserves_cameras_and_is_idempotent():
     own = 'alice-entry'
     foreign = 'other-entry'
     entries = {
         'switch.temp': SimpleNamespace(entity_id='switch.temp', config_entry_id=own, platform='alice_home', unique_id='temp_exposure', device_id='old-temp'),
         'switch.humidity': SimpleNamespace(entity_id='switch.humidity', config_entry_id=own, platform='alice_home', unique_id='humidity_exposure', device_id='old-humidity'),
         'switch.recursive': SimpleNamespace(entity_id='switch.recursive', config_entry_id=own, platform='alice_home', unique_id='recursive_exposure', device_id='old-recursive'),
+        'switch.all': SimpleNamespace(entity_id='switch.all', config_entry_id=own, platform='alice_home', unique_id='physical-group_all_exposure', device_id='group'),
+        'switch.other': SimpleNamespace(entity_id='switch.other', config_entry_id=foreign, platform='alice_home', unique_id='other_exposure', device_id='shared'),
+        'camera.hall': SimpleNamespace(entity_id='camera.hall', config_entry_id=own, platform='alice_home', unique_id='hall_camera', device_id='hall'),
         'sensor.source': SimpleNamespace(entity_id='sensor.source', config_entry_id=foreign, platform='mqtt', unique_id='source', device_id='physical'),
     }
     class Devices:
@@ -36,6 +39,9 @@ def test_migration_moves_entities_before_deleting_wrappers_and_is_idempotent():
             for k,v in kw.items(): setattr(entries[key],k,v)
         def async_remove(self,key): del entries[key]
     devices,entities=Devices(),Entities()
+    devices.entries['group'] = SimpleNamespace(id='group', identifiers={('alice_home','physical-group')}, config_entries={own})
+    devices.entries['shared'] = SimpleNamespace(id='shared', identifiers={('alice_home','other')}, config_entries={own,foreign})
+    devices.entries['hall'] = SimpleNamespace(id='hall', identifiers={('alice_home','hall')}, config_entries={own})
     namespace={'DOMAIN':'alice_home', 'CONF_GO2RTC_HTTP_URL':'go2rtc_http_url', 'CONF_GO2RTC_RTSP_URL':'go2rtc_rtsp_url',
                'er':SimpleNamespace(async_get=lambda hass:entities),
                'dr':SimpleNamespace(async_get=lambda hass:devices,async_entries_for_config_entry=lambda r,e:[d for d in r.entries.values() if e in d.config_entries])}
@@ -45,13 +51,18 @@ def test_migration_moves_entities_before_deleting_wrappers_and_is_idempotent():
     exec(compile(ast.Module(body=nodes,type_ignores=[]),str(path),'exec',flags=__future__.annotations.compiler_flag),namespace)
     coordinator=SimpleNamespace(data={'temp':{'source_id':'home_assistant'},'humidity':{'source_id':'home_assistant'}},
                                 groups={'physical-group':{'name':'Климат','source_id':'home_assistant','members':['temp','humidity']}})
-    sync=namespace['_sync_registry']; entry=SimpleNamespace(entry_id=own,data={})
-    sync(None,entry,coordinator)
-    assert set(entries)=={'switch.temp','switch.humidity','sensor.source'}
-    assert entries['switch.temp'].device_id == entries['switch.humidity'].device_id
-    assert entries['switch.temp'].unique_id == 'temp_exposure'
-    assert entries['sensor.source'].device_id == 'physical'
-    before=set(devices.entries)
-    sync(None,entry,coordinator)
-    assert set(devices.entries)==before
-    assert len(devices.entries)==2
+    sync = namespace['_sync_registry']
+    entry = SimpleNamespace(entry_id=own, data={'go2rtc_http_url':'http://go2rtc','go2rtc_rtsp_url':'rtsp://go2rtc'})
+    coordinator.groups['hall'] = {'name':'Hall','source_id':'go2rtc','members':['hall']}
+    coordinator.data['hall'] = {'source_id':'go2rtc'}
+    for _ in range(2):
+        sync(None, entry, coordinator)
+        assert set(entries) == {'camera.hall','switch.other','sensor.source'}
+        assert entries['camera.hall'].device_id == 'hall'
+        assert entries['sensor.source'].device_id == 'physical'
+        assert set(devices.entries) == {'hall','physical','shared'}
+    del coordinator.groups['hall']
+    del coordinator.data['hall']
+    sync(None, entry, coordinator)
+    assert set(entries) == {'switch.other','sensor.source'}
+    assert set(devices.entries) == {'physical','shared'}

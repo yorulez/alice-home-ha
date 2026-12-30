@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "alice_home"
-PLATFORMS: Final = ["camera", "switch"]
 
 CONF_GATEWAY_URL: Final = "gateway_url"
 CONF_TOKEN: Final = "token"
